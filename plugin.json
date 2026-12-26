@@ -1,7 +1,7 @@
 {
   "id": "probki",
   "name": "Пробки",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Пробки на дорогах по данным Яндекс Карт: «пробки» одним словом — балл, описание и время. Без ключей и лишних настроек.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-probki",

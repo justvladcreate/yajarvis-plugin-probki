@@ -205,11 +205,12 @@ end
 local function refresh_status()
   if maps_active() then
     jarvis.status('Отключён: установлен плагин «Яндекс Карты» — он уже показывает пробки.')
-    return
+    return true
   end
   local region, name = resolve_region(nil)
   local where = name or (region and ('регион ' .. tostring(region))) or 'город по IP'
   jarvis.status(clip('Готов · ' .. where, 200))
+  return false
 end
 
 return {
@@ -217,7 +218,7 @@ return {
   configure = refresh_status,
 
   command = function(text)
-    if maps_active() then return nil end
+    if refresh_status() then return nil end
     local cfg = jarvis.settings or {}
     if cfg.fast == false then return nil end
     if not TRAFFIC_COMMANDS[trim(text)] then return nil end
@@ -228,7 +229,7 @@ return {
 
   panel_action = function(req)
     if type(req) ~= 'table' or trim(req.action) ~= 'check' then return { message = 'Неизвестное действие.' } end
-    if maps_active() then
+    if refresh_status() then
       return { message = 'Плагин «Пробки» отключён: установлен «Яндекс Карты» — он уже показывает пробки и маршруты.' }
     end
     local answer, err = traffic_answer(nil)
@@ -249,7 +250,7 @@ return {
       },
     },
     handler = function(args)
-      if maps_active() then
+      if refresh_status() then
         return 'Плагин «Пробки» отключён, потому что установлен «Яндекс Карты» — пробки уже доступны там.'
       end
       local city = type(args) == 'table' and type(args.city) == 'string' and trim(args.city) or ''
