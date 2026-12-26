@@ -1,0 +1,32 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version matches tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(jq -r .version plugin.json)" = "$GITHUB_REF_NAME"
+      - name: Lua syntax
+        run: sudo apt-get install -y lua5.4 >/dev/null && luac5.4 -p main.lua
+      - name: Manifest
+        run: |
+          jq -e '.kind == "lua" and .api == 1 and .id == "probki" and .provides == ["tools", "commands"] and .icon == "icon.svg"' plugin.json >/dev/null
+          test -f icon.svg
+      - name: Pack
+        run: |
+          mkdir dist
+          zip -q -X dist/jarvis-plugin.zip plugin.json main.lua icon.svg README.md LICENSE
+          (cd dist && sha256sum jarvis-plugin.zip > SHA256SUMS)
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/jarvis-plugin.zip dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes "Плагин «Пробки» для YaJarvis — пробки на дорогах по данным Яндекс Карт одним словом, без ключей."
