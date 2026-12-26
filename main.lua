@@ -126,7 +126,7 @@ local function resolve_region(city)
       if numeric and numeric == math.floor(numeric) and numeric > 0 then return numeric, nil, nil end
       local region = find_region(city)
       if not region then
-        return nil, nil, 'Не знаю, где находится «' .. clip(city, 60) .. '». Укажите числовой ID региона в настройках плагина'
+        return nil, nil, 'Не знаю, где находится «' .. clip(city, 60) .. '». Укажите код региона в настройках плагина'
       end
       return region.id, region.name, nil
     end
@@ -204,12 +204,12 @@ end
 
 local function refresh_status()
   if maps_active() then
-    jarvis.status('Отключён: установлен плагин «Яндекс Карты» — он уже показывает пробки.')
+    jarvis.status('Отключён: уже установлен плагин «Яндекс Карты» — пробки показывает он.')
     return true
   end
   local region, name = resolve_region(nil)
-  local where = name or (region and ('регион ' .. tostring(region))) or 'город по IP'
-  jarvis.status(clip('Готов · ' .. where, 200))
+  local where = name or (region and ('регион ' .. tostring(region))) or 'город определяется автоматически'
+  jarvis.status(clip('Готов: ' .. where, 200))
   return false
 end
 
@@ -230,7 +230,7 @@ return {
   panel_action = function(req)
     if type(req) ~= 'table' or trim(req.action) ~= 'check' then return { message = 'Неизвестное действие.' } end
     if refresh_status() then
-      return { message = 'Плагин «Пробки» отключён: установлен «Яндекс Карты» — он уже показывает пробки и маршруты.' }
+      return { message = 'Плагин «Пробки» отключён: уже установлен «Яндекс Карты» — пробки и маршруты показывает он.' }
     end
     local answer, err = traffic_answer(nil)
     if not answer then return { message = clip('Не получилось: ' .. tostring(err) .. '.', 500) } end
@@ -251,7 +251,7 @@ return {
     },
     handler = function(args)
       if refresh_status() then
-        return 'Плагин «Пробки» отключён, потому что установлен «Яндекс Карты» — пробки уже доступны там.'
+        return 'Плагин «Пробки» отключён: уже установлен «Яндекс Карты» — пробки доступны через него.'
       end
       local city = type(args) == 'table' and type(args.city) == 'string' and trim(args.city) or ''
       if city == '' then city = nil end
