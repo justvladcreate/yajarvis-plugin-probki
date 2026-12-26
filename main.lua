@@ -1,7 +1,6 @@
 -- Пробки на дорогах по данным Яндекс Карт. Только чтение, без API-ключей.
 local API_URL = 'https://export.yandex.ru/bar/reginfo.xml'
 local TIMEOUT_MS = 8000
-local MAPS_ID = 'yandex-maps'
 local DEFAULT_HINTS = {
   [0] = 'Дороги свободны',
   [1] = 'Дороги свободны',
@@ -190,27 +189,10 @@ local function traffic_answer(city)
   return format_traffic(traffic)
 end
 
-local function maps_active()
-  if type(jarvis.plugins) ~= 'table' then return false end
-  local list_fn = jarvis.plugins.list
-  if list_fn == nil then return false end
-  local ok, list = pcall(list_fn)
-  if not ok or type(list) ~= 'table' then return false end
-  for _, plugin in ipairs(list) do
-    if type(plugin) == 'table' and plugin.id == MAPS_ID then return true end
-  end
-  return false
-end
-
 local function refresh_status()
-  if maps_active() then
-    jarvis.status('Отключён: уже установлен плагин «Яндекс Карты» — пробки показывает он.')
-    return true
-  end
   local region, name = resolve_region(nil)
   local where = name or (region and ('регион ' .. tostring(region))) or 'город определяется автоматически'
   jarvis.status(clip('Готов: ' .. where, 200))
-  return false
 end
 
 return {
@@ -218,7 +200,6 @@ return {
   configure = refresh_status,
 
   command = function(text)
-    if refresh_status() then return nil end
     local cfg = jarvis.settings or {}
     if cfg.fast == false then return nil end
     if not TRAFFIC_COMMANDS[trim(text)] then return nil end
@@ -229,9 +210,6 @@ return {
 
   panel_action = function(req)
     if type(req) ~= 'table' or trim(req.action) ~= 'check' then return { message = 'Неизвестное действие.' } end
-    if refresh_status() then
-      return { message = 'Плагин «Пробки» отключён: уже установлен «Яндекс Карты» — пробки и маршруты показывает он.' }
-    end
     local answer, err = traffic_answer(nil)
     if not answer then return { message = clip('Не получилось: ' .. tostring(err) .. '.', 500) } end
     return { message = clip(answer, 500) }
@@ -241,8 +219,7 @@ return {
     name = 'probki_traffic',
     description = 'Текущие пробки на дорогах по данным Яндекс Карт: балл, описание и время. '
       .. 'Вызывай, когда спрашивают про пробки, загруженность дорог или дорожную обстановку. '
-      .. 'Если город не назвали — не передавай city. '
-      .. 'Если установлен плагин «Яндекс Карты», не вызывай этот инструмент — пробки уже доступны через него.',
+      .. 'Если город не назвали — не передавай city.',
     parameters = {
       type = 'object',
       properties = {
@@ -250,9 +227,6 @@ return {
       },
     },
     handler = function(args)
-      if refresh_status() then
-        return 'Плагин «Пробки» отключён: уже установлен «Яндекс Карты» — пробки доступны через него.'
-      end
       local city = type(args) == 'table' and type(args.city) == 'string' and trim(args.city) or ''
       if city == '' then city = nil end
       local answer, err = traffic_answer(city)

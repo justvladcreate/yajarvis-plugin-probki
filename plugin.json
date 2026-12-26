@@ -1,8 +1,8 @@
 {
   "id": "probki",
   "name": "Пробки",
-  "version": "1.0.4",
-  "description": "Пробки на дорогах по данным Яндекс Карт. Скажите «пробки» — Джарвис сразу назовёт балл, описание и время данных. Только пробки, без маршрутов: лёгкий плагин, без ключей. Для маршрутов есть отдельный плагин «Яндекс Карты»; если установлены оба, этот плагин уступает ему.",
+  "version": "2.0.0",
+  "description": "Пробки на дорогах по данным Яндекс Карт. Скажите «пробки» — Джарвис сразу назовёт балл, описание и время данных. Только пробки: лёгкий плагин, без ключей и маршрутов.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-probki",
   "kind": "lua",
@@ -11,7 +11,7 @@
   "category": "info",
   "icon": "icon.svg",
   "provides": ["tools", "commands"],
-  "permissions": ["tools", "commands", "network", "plugins"],
+  "permissions": ["tools", "commands", "network"],
   "network_allow": ["export.yandex.ru"],
   "min_core": "0.11.2",
   "settings": [
